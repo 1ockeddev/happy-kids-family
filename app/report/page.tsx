@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Home, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Child, DailyReport, Attendance, MilkStatus, ExcretionType, ExcretionAction } from '@/types';
+import { useLiffContext } from '@/components/LiffProvider';
 
 /* ─── label maps ──────────────────────────────── */
 const amtL: Record<MilkStatus, string> = { all: 'ทานหมด', some: 'ทานครึ่งเดียว', not_must: 'ไม่จำเป็น', skip: 'ไม่ทาน' };
@@ -301,6 +302,8 @@ function CalendarStrip({ entries, currentIdx, onSelect }: {
 
 /* ─── Main Page ───────────────────────────────── */
 export default function ReportPage() {
+  const { isReady, isInClient, isLoggedIn, profile } = useLiffContext();
+  
   const [children, setChildren]         = useState<Child[]>([]);
   const [childLoading, setChildLoading] = useState(true);
   const [childId, setChildId]           = useState<string | null>(null);
@@ -311,6 +314,66 @@ export default function ReportPage() {
   const [attendance, setAttendance]     = useState<Attendance | null>(null);
   const [scores, setScores]             = useState<BehaviorScore[]>([]);
   const [reportLoading, setReportLoading] = useState(false);
+
+  // Check LIFF login
+  if (!isReady) {
+    return (
+      <div style={{ minHeight: '100vh', background: '#f0f4f8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ fontSize: '56px', marginBottom: '16px' }}>🌻</div>
+          <p style={{ color: '#6B7280', fontSize: '16px' }}>กำลังโหลด...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isInClient) {
+    return (
+      <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #1A1A2E 0%, #2D2D4E 50%, #1A1A2E 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+        <div style={{ textAlign: 'center', maxWidth: '400px' }}>
+          <div style={{ fontSize: '72px', marginBottom: '24px' }}>💬</div>
+          <h1 style={{ color: 'white', fontSize: '24px', fontWeight: '700', marginBottom: '12px', fontFamily: 'Prompt, sans-serif' }}>
+            โปรดเปิดใน LINE app
+          </h1>
+          <p style={{ color: '#9CA3AF', fontSize: '15px', lineHeight: '1.6', marginBottom: '24px' }}>
+            หน้ารายงานรายวันใช้งานผ่าน LINE เท่านั้น<br />
+            กรุณาเปิดลิงก์ใน LINE app
+          </p>
+          <Link href="/" style={{
+            display: 'inline-block', padding: '12px 24px', borderRadius: '12px',
+            background: 'rgba(108, 92, 231, 0.2)', border: '1px solid rgba(108, 92, 231, 0.4)',
+            color: '#A78BFA', textDecoration: 'none', fontWeight: '600', fontSize: '14px',
+          }}>
+            ← กลับหน้าแรก
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isLoggedIn) {
+    return (
+      <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #1A1A2E 0%, #2D2D4E 50%, #1A1A2E 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+        <div style={{ textAlign: 'center', maxWidth: '400px' }}>
+          <div style={{ fontSize: '56px', marginBottom: '20px' }}>🔐</div>
+          <h1 style={{ color: 'white', fontSize: '24px', fontWeight: '700', marginBottom: '12px', fontFamily: 'Prompt, sans-serif' }}>
+            กรุณาเข้าสู่ระบบ
+          </h1>
+          <p style={{ color: '#9CA3AF', fontSize: '15px', marginBottom: '24px' }}>
+            เข้าสู่ระบบเพื่อดูรายงานรายวัน
+          </p>
+          <Link href="/" style={{
+            display: 'inline-block', padding: '14px 28px', borderRadius: '12px',
+            background: '#06C755', color: 'white', textDecoration: 'none',
+            fontWeight: '700', fontSize: '15px', boxShadow: '0 4px 16px rgba(6,199,85,0.4)',
+            fontFamily: 'Prompt, sans-serif',
+          }}>
+            💬 เข้าสู่ระบบด้วย LINE
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   useEffect(() => {
     fetch('/api/report/children').then(r => r.json())
