@@ -9,7 +9,7 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const from         = searchParams.get('from') ?? '/admin';
   
-  const { isReady, isInClient, isLoggedIn: liffLoggedIn, profile } = useLiffContext();
+  const { isReady, isInClient, isLoggedIn: liffLoggedIn, profile, error: liffError } = useLiffContext();
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -17,6 +17,9 @@ function LoginForm() {
   const [loading, setLoading]   = useState(false);
   const [showPass, setShowPass] = useState(false);
   const [loginMode, setLoginMode] = useState<'admin' | 'line'>('admin');
+
+  // Check if LIFF is available
+  const liffAvailable = isReady && !liffError;
 
   // Auto-login if already authenticated via LINE
   useEffect(() => {
@@ -90,17 +93,19 @@ function LoginForm() {
             }}>
             ⚙️ Admin
           </button>
-          <button
-            onClick={() => setLoginMode('line')}
-            style={{
-              flex: 1, padding: '10px', borderRadius: 12, border: 'none',
-              cursor: 'pointer', fontSize: 14, fontWeight: 700,
-              background: loginMode === 'line' ? 'rgba(6,199,85,0.2)' : 'rgba(255,255,255,0.05)',
-              color: loginMode === 'line' ? '#06C755' : '#9CA3AF',
-              transition: 'all .2s',
-            }}>
-            💬 LINE
-          </button>
+          {liffAvailable && (
+            <button
+              onClick={() => setLoginMode('line')}
+              style={{
+                flex: 1, padding: '10px', borderRadius: 12, border: 'none',
+                cursor: 'pointer', fontSize: 14, fontWeight: 700,
+                background: loginMode === 'line' ? 'rgba(6,199,85,0.2)' : 'rgba(255,255,255,0.05)',
+                color: loginMode === 'line' ? '#06C755' : '#9CA3AF',
+                transition: 'all .2s',
+              }}>
+              💬 LINE
+            </button>
+          )}
         </div>
 
         {/* Card */}

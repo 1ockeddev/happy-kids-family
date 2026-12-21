@@ -41,8 +41,9 @@ export function useLiff(): UseLiffReturn {
       try {
         const success = await initializeLiff();
         
+        // LIFF not configured or failed - allow normal web usage
         if (!success) {
-          setError('LIFF ID not configured');
+          console.info('Running in standard web mode (LIFF disabled)');
           setIsReady(true);
           return;
         }
@@ -59,7 +60,7 @@ export function useLiff(): UseLiffReturn {
 
         setIsReady(true);
       } catch (err) {
-        console.error('LIFF initialization error:', err);
+        console.warn('LIFF initialization error - continuing in web mode:', err);
         setError(err instanceof Error ? err.message : 'Unknown error');
         setIsReady(true);
       }

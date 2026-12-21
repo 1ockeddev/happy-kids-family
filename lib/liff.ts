@@ -3,13 +3,14 @@ import liff from '@line/liff';
 export const liffId = process.env.NEXT_PUBLIC_LIFF_ID || '';
 
 /**
- * Initialize LIFF SDK
+ * Initialize LIFF SDK (Optional - won't block app if not configured)
  * Call this once when your app starts
  */
 export async function initializeLiff(): Promise<boolean> {
   try {
+    // If no LIFF ID, skip initialization (allow normal web usage)
     if (!liffId) {
-      console.warn('⚠️ LIFF ID not configured. Set NEXT_PUBLIC_LIFF_ID in .env.local');
+      console.info('ℹ️ LIFF not configured - running in standard web mode');
       return false;
     }
 
@@ -17,7 +18,7 @@ export async function initializeLiff(): Promise<boolean> {
     console.log('✅ LIFF initialized successfully');
     return true;
   } catch (error) {
-    console.error('❌ LIFF initialization failed:', error);
+    console.warn('⚠️ LIFF initialization failed - falling back to standard web mode:', error);
     return false;
   }
 }
@@ -27,7 +28,11 @@ export async function initializeLiff(): Promise<boolean> {
  */
 export function isInLineApp(): boolean {
   if (typeof window === 'undefined') return false;
-  return liff.isInClient();
+  try {
+    return liff.isInClient();
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -35,7 +40,11 @@ export function isInLineApp(): boolean {
  */
 export function isLoggedIn(): boolean {
   if (typeof window === 'undefined') return false;
-  return liff.isLoggedIn();
+  try {
+    return liff.isLoggedIn();
+  } catch {
+    return false;
+  }
 }
 
 /**
